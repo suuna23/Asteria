@@ -1,0 +1,272 @@
+(() => {
+  const D = window.ASTERION;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const el = (tag, attrs = {}, html = "") => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (html) n.innerHTML = html;
+    return n;
+  };
+  const color = (c, l = 62) => `hsl(${c.hue} ${c.sat ?? 70}% ${l}%)`;
+
+  /* ---------- Sigil: a constellation drawn from the name ---------- */
+  function rng(seed) {
+    let h = 2166136261;
+    for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507), h = Math.imul(h ^ (h >>> 13), 3266489909), (h ^= h >>> 16) >>> 0) / 4294967296);
+  }
+  function sigil(c) {
+    const r = rng(c.id + c.name);
+    const n = 5 + Math.floor(r() * 4);
+    const pts = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2 + r() * 0.9;
+      const d = 22 + r() * 22;
+      return [50 + Math.cos(a) * d, 46 + Math.sin(a) * d * 0.9];
+    });
+    const order = pts.map((p, i) => i).sort((a, b) => Math.atan2(pts[a][1] - 46, pts[a][0] - 50) - Math.atan2(pts[b][1] - 46, pts[b][0] - 50));
+    const path = order.map((i, k) => `${k ? "L" : "M"}${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`).join(" ");
+    const extra = `M${pts[order[0]][0].toFixed(1)} ${pts[order[0]][1].toFixed(1)} L${pts[order[Math.floor(n / 2)]][0].toFixed(1)} ${pts[order[Math.floor(n / 2)]][1].toFixed(1)}`;
+    const dust = Array.from({ length: 26 }, () => `<circle cx="${(r() * 100).toFixed(1)}" cy="${(r() * 100).toFixed(1)}" r="${(r() * 0.5 + 0.15).toFixed(2)}" fill="#fff" opacity="${(r() * 0.6 + 0.2).toFixed(2)}"/>`).join("");
+    const gid = "g" + c.id;
+    return `<svg class="sigil" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><radialGradient id="${gid}" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="${color(c, 34)}"/><stop offset=".55" stop-color="${color(c, 12)}"/><stop offset="1" stop-color="#05070d"/></radialGradient></defs>
+      <rect width="100" height="100" fill="url(#${gid})"/>${dust}
+      <path d="${path} Z ${extra}" fill="none" stroke="${color(c, 78)}" stroke-width=".45" opacity=".75"/>
+      ${pts.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === 0 ? 1.8 : 1.1}" fill="${i === 0 ? "#fff" : color(c, 85)}" style="filter:drop-shadow(0 0 1.5px ${color(c, 70)})"/>`).join("")}
+    </svg>`;
+  }
+  // Portrait slot: assets/portraits/<id>.webp replaces the sigil when present.
+  function portrait(c, host) {
+    const img = new Image();
+    img.alt = "";
+    img.decoding = "async";
+    img.onload = () => host.insertBefore(img, host.querySelector(".card__label, .profile__glyph"));
+    img.src = `assets/portraits/${c.id}.webp`;
+  }
+
+  /* ---------- Rosters ---------- */
+  function roster(kind) {
+    const list = D[kind];
+    const wrap = $(`[data-cards="${kind}"]`);
+    const prof = $(`[data-profile="${kind}"]`);
+    if (!wrap || !prof) return;
+    list.forEach((c, i) => {
+      const b = el("button", { class: "card", type: "button", role: "tab", "aria-selected": "false", "aria-controls": `prof-${kind}`, id: `tab-${c.id}`, tabindex: i ? "-1" : "0" });
+      b.style.setProperty("--c", color(c));
+      b.innerHTML = sigil(c) + `<span class="card__label"><strong>${c.name}</strong><span>${c.title || c.tag}</span></span>`;
+      portrait(c, b);
+      b.addEventListener("click", () => show(i, true));
+      wrap.appendChild(b);
+    });
+    prof.id = `prof-${kind}`;
+    prof.setAttribute("role", "tabpanel");
+    const tabs = $$(".card", wrap);
+    wrap.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const k = { ArrowRight: 1, ArrowLeft: -1, Home: -i, End: tabs.length - 1 - i }[e.key];
+      if (k === undefined) return;
+      e.preventDefault();
+      const j = (i + k + tabs.length) % tabs.length;
+      tabs[j].focus();
+      show(j, true);
+    });
+
+    function show(i, user) {
+      const c = list[i];
+      tabs.forEach((t, k) => { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      if (user) tabs[i].scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
+      prof.setAttribute("aria-labelledby", `tab-${c.id}`);
+      prof.style.setProperty("--c", color(c));
+      prof.style.setProperty("--c-line", color(c, 40));
+      const facts = kind === "constellations"
+        ? [["등급", c.rank], ["계약자", c.contractor || "미정"], ["권능", c.skill], ["특징", c.field]]
+        : [["소속", c.role], ["구분", c.tag]];
+      prof.innerHTML = `
+        <div class="profile__art">${sigil(c)}<span class="profile__glyph" aria-hidden="true">${c.name[0]}</span></div>
+        <div class="profile__body">
+          <div class="profile__meta"><span class="chip chip--c">${kind === "constellations" ? c.rank : c.tag}</span>${c.traits.map((t) => `<span class="chip">${t}</span>`).join("")}</div>
+          <div><h3 class="profile__name">${c.name}</h3><p class="profile__title">${c.title || c.role}</p></div>
+          <p class="profile__quote">“${c.quote}”</p>
+          <dl class="profile__facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+          <p class="profile__note">${c.note}</p>
+        </div>`;
+      portrait(c, $(".profile__art", prof));
+      if (user && !reduce) { prof.classList.remove("is-swap"); void prof.offsetWidth; prof.classList.add("is-swap"); }
+    }
+    show(0, false);
+  }
+  roster("constellations");
+  roster("students");
+
+  /* ---------- Countdown ---------- */
+  $$("[data-countdown], [data-countdown-num]").forEach((n) => {
+    const t = new Date(n.dataset.countdown || n.dataset.countdownNum);
+    const days = Math.ceil((t - Date.now()) / 864e5);
+    const txt = days > 0 ? String(days) : days === 0 ? "DAY" : "입학 완료";
+    n.textContent = n.dataset.countdown ? (days > 0 ? `D-${days}` : days === 0 ? "D-DAY" : "진행 중") : txt;
+  });
+
+  /* ---------- Calendar ---------- */
+  const tl = $("[data-timeline]");
+  function term(name) {
+    const today = new Date();
+    const year = 2027;
+    let marked = false;
+    tl.innerHTML = D.schedule[name].map((e) => {
+      const [m, d] = e.d.split(".").map(Number);
+      const isNext = !marked && new Date(year, m - 1, d) >= today && (marked = true);
+      return `<li class="${isNext ? "is-next" : ""}"><time>${e.d}</time><strong>${e.t}</strong><p>${e.s}</p></li>`;
+    }).join("");
+    $$("[data-term]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.term === name)));
+  }
+  $$("[data-term]").forEach((b) => b.addEventListener("click", () => term(b.dataset.term)));
+  term("1학기");
+
+  /* ---------- Dungeons ---------- */
+  const gradeColor = { F: "#8fd3a8", E: "#8fc7d3", D: "#8fa8d3", C: "#c9b46b", B: "#e08a4f", A: "#e5484d", S: "#ff3b6b" };
+  $("[data-dungeons]").innerHTML = D.dungeons.map((g) => `
+    <li class="dg" style="--gc:${gradeColor[g.g]}">
+      <span class="dg__g" aria-label="${g.g}급">${g.g}</span>
+      <div><h3>${g.name}</h3><span class="dg__when">${g.when}</span></div>
+      <p class="dg__foes">${g.foes}</p>
+      <p class="dg__rule">${g.rule}</p>
+    </li>`).join("");
+
+  /* ---------- News ---------- */
+  $("[data-news]").innerHTML = D.news.map((n) => `
+    <li class="news__item"><p class="news__k"><b>${n.k}</b><span>${n.d}</span></p><h3>${n.t}</h3><p>${n.s}</p></li>`).join("");
+
+  /* ---------- Starfield ---------- */
+  const cv = $(".hero__sky");
+  if (cv) {
+    const ctx = cv.getContext("2d");
+    let W, H, stars = [], mx = 0, my = 0, raf;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round((W * H) / 2600);
+      stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.6 }));
+      draw(0);
+    }
+    function draw(t) {
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        const tw = reduce ? 0.8 : 0.55 + 0.45 * Math.sin(t / 900 * s.s + s.p);
+        const x = s.x + mx * s.z * 14, y = s.y + my * s.z * 10;
+        ctx.globalAlpha = (0.25 + s.z * 0.75) * tw;
+        ctx.fillStyle = s.z > 0.92 ? "#f1d48a" : "#dfe7ff";
+        ctx.beginPath(); ctx.arc(x, y, s.z * 1.4 + 0.2, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
+    size();
+    addEventListener("resize", size);
+    if (!reduce) {
+      addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+      new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) raf = requestAnimationFrame(loop); }).observe(cv);
+    }
+  }
+
+  /* ---------- Active section (nav + rail) ---------- */
+  const links = $$('.nav__links a, .rail a');
+  const io = new IntersectionObserver((ents) => {
+    ents.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + e.target.id)));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  $$("main section[id]").forEach((s) => io.observe(s));
+
+  /* ---------- 성좌 메시지 toasts ---------- */
+  const box = $(".toasts");
+  let mi = 0, muted = false, timer;
+  function toast(text) {
+    if (muted || document.hidden) return;
+    const t = el("div", { class: "toast", role: "status" }, `<span>[${text}]</span><button class="toast__x" type="button" aria-label="성좌 메시지 끄기">&times;</button>`);
+    $(".toast__x", t).addEventListener("click", () => { muted = true; clearInterval(timer); $$(".toast", box).forEach((x) => x.remove()); });
+    box.appendChild(t);
+    while (box.children.length > 2) box.firstChild.remove();
+    setTimeout(() => { t.classList.add("is-out"); setTimeout(() => t.remove(), reduce ? 0 : 300); }, 6500);
+  }
+  setTimeout(() => {
+    toast("다수의 성좌가 당신에게 관심을 갖습니다");
+    timer = setInterval(() => { if (!rite.open) toast(D.messages[mi++ % D.messages.length]); }, 14000);
+  }, 4000);
+
+  /* ---------- 간택의식 dialog ---------- */
+  const rite = $(".rite");
+  const log = $("[data-rite-log]", rite);
+  const picks = $("[data-rite-picks]", rite);
+  const result = $("[data-rite-result]", rite);
+  const goddesses = D.constellations.filter((c) => ["serena", "lumie", "nova"].includes(c.id));
+  const drak = D.constellations.find((c) => c.id === "drak");
+  const timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, reduce ? 0 : ms));
+
+  function line(html, sys) { log.appendChild(el("p", sys ? { class: "sys" } : {}, html)); }
+  function start() {
+    timers.splice(0).forEach(clearTimeout);
+    log.innerHTML = ""; picks.hidden = true; result.hidden = true; picks.innerHTML = ""; result.innerHTML = "";
+    line("회수인: “다음. 간택은 받을지 말지 본인이 고르시면 됩니다. 전부 거절하셔도 규정 위반은 아닙니다.”");
+    later(() => line("당신이 마법진 위에 올라선다. 발밑의 문양이 하나씩 켜지자 강당이 조용해진다."), 900);
+    later(() => line("[다수의 성좌가 당신에게 관심을 갖습니다]", true), 1900);
+    later(() => line("[성좌 '웃는 가면의 광대'가 박수를 칩니다]", true), 2700);
+    later(offer, 3500);
+  }
+  function offer() {
+    picks.innerHTML = goddesses.map((c) => `
+      <button class="pick" type="button" data-pick="${c.id}" style="--c:${color(c)}">${sigil(c)}
+        <em>${c.title}</em><strong>${c.name}</strong><span>“${c.quote}”</span></button>`).join("") +
+      `<div class="rite__alt">
+        <button class="btn btn--ghost" type="button" data-pick="drak">늦게 도착한 지원서 열기</button>
+        <button class="btn btn--ghost" type="button" data-pick="none">전부 거절</button>
+      </div>`;
+    picks.hidden = false;
+    $(".pick", picks).focus();
+  }
+  picks.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]");
+    if (!b) return;
+    const id = b.dataset.pick;
+    picks.hidden = true;
+    let h, p;
+    if (id === "none") {
+      h = "성좌 미정으로 입학합니다.";
+      p = "무계약도 정상 입학입니다. 축제와 공개평가 때 재간택이 자주 옵니다. 그리고 성좌들은 이제 당신이 더 궁금해졌습니다.";
+      line("[성좌 '만물을 적는 서기'가 주석을 추가합니다 (주1: 전부 거절. 매우 흥미로움)]", true);
+    } else if (id === "drak") {
+      h = "지원서가 반려되었습니다.";
+      p = "간택 시간이 이미 지났습니다. 드라크는 다음 축제에 8번째 지원서를 내겠다고 합니다.";
+      line(`[성좌 '${drak.title}'이 숨을 헐떡이며 도착합니다]`, true);
+      line(`드라크: “${drak.quote}”`);
+    } else {
+      const c = goddesses.find((g) => g.id === id);
+      h = `${c.name}와(과) 계약했습니다.`;
+      p = `${c.note} 화신은 이제 당신 반경 100m 안에 머뭅니다. 룸메이트에게 미리 말해두세요.`;
+      line(`[성좌 '${c.title}'이 당신의 계약자가 됩니다]`, true);
+      line(`${c.name}: “${c.quote}”`);
+      later(() => line(`[성좌 '${drak.title}'이 여전히 당신에게 지원서를 보냅니다 (7번째)]`, true), 900);
+    }
+    later(() => {
+      result.innerHTML = `<h3>${h}</h3><p>${p}</p><div><button class="btn btn--primary" type="button" data-close>입학 완료</button> <button class="btn btn--ghost" type="button" data-restart>다시 고르기</button></div>`;
+      result.hidden = false;
+      $("[data-close]", result).focus();
+    }, 1300);
+  });
+  rite.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]") || e.target === rite) rite.close();
+    if (e.target.closest("[data-restart]")) start();
+  });
+  rite.addEventListener("close", () => timers.splice(0).forEach(clearTimeout));
+  $$("[data-open-ceremony]").forEach((b) => b.addEventListener("click", (e) => {
+    if (!rite.showModal) return;
+    e.preventDefault();
+    rite.showModal();
+    start();
+  }));
+})();
