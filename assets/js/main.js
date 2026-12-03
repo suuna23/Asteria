@@ -198,20 +198,21 @@
       });
       const palette = ["#ff3b6b", "#2fe0ff", "#f1d48a", "#2f6bff"];
       const burst = () => {
-        const n = 3 + Math.floor(Math.random() * 5);
+        const n = 8 + Math.floor(Math.random() * 10);
         bands = Array.from({ length: n }, () => ({
           x: Math.random() * W * 0.6, y: Math.random() * H, w: W * (0.15 + Math.random() * 0.6),
-          h: 1 + Math.random() * 10, dx: (Math.random() - 0.5) * 60,
-          a: 0.08 + Math.random() * 0.22, c: palette[Math.floor(Math.random() * palette.length)]
+          h: 2 + Math.random() * 28, dx: (Math.random() - 0.5) * 160,
+          a: 0.15 + Math.random() * 0.4, c: palette[Math.floor(Math.random() * palette.length)]
         }));
         glitch = 1;
-        hero.style.setProperty("--gx", ((Math.random() - 0.5) * 16).toFixed(1) + "px");
-        hero.style.setProperty("--gy", ((Math.random() - 0.5) * 6).toFixed(1) + "px");
+        hero.style.setProperty("--gx", ((Math.random() < .5 ? -1 : 1) * (10 + Math.random() * 26)).toFixed(1) + "px");
+        hero.style.setProperty("--gy", ((Math.random() - 0.5) * 12).toFixed(1) + "px");
         hero.classList.add("is-glitch");
-        setTimeout(() => { glitch = 0; hero.classList.remove("is-glitch"); }, 140 + Math.random() * 220);
-        setTimeout(burst, 2200 + Math.random() * 3800);
+        const flicker = setInterval(() => { bands.forEach((b) => { b.y = Math.random() * H; b.dx = (Math.random() - 0.5) * 160; }); hero.style.setProperty("--gx", ((Math.random() - 0.5) * 60).toFixed(1) + "px"); }, 60);
+        setTimeout(() => { clearInterval(flicker); glitch = 0; hero.classList.remove("is-glitch"); }, 220 + Math.random() * 380);
+        setTimeout(burst, 900 + Math.random() * 2100);
       };
-      setTimeout(burst, 1800);
+      setTimeout(burst, 1200);
     }
     size();
     addEventListener("resize", size);

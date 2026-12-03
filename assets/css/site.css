@@ -584,3 +584,43 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   .hero__scan::after { animation: none; display: none; }
 }
+
+/* ---------- Hero background image + strong glitch ---------- */
+/* 배경 이미지: assets/img/hero-bg.jpg 를 넣으면 표시됩니다 */
+.hero__bg { position: absolute; inset: 0; z-index: -3; pointer-events: none; overflow: clip; }
+.hero__bg i {
+  position: absolute; inset: -2%;
+  background: url("../img/hero-bg.jpg") center / cover no-repeat;
+}
+.hero__bg i:first-child { opacity: .6; }
+.hero__bg i:nth-child(n+2) { opacity: 0; mix-blend-mode: screen; background-blend-mode: multiply; }
+.hero__bg i:nth-child(2) { background-color: var(--glitch-r); }
+.hero__bg i:nth-child(3) { background-color: var(--glitch-c); }
+.hero::before { /* darken the photo so text stays readable */
+  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background: linear-gradient(90deg, var(--ink-0) 0%, transparent 70%), linear-gradient(to top, var(--ink-0), transparent 45%);
+  opacity: .85;
+}
+
+.hero.is-glitch .hero__bg i:first-child { animation: slice-jump .12s steps(2) infinite; }
+.hero.is-glitch .hero__bg i:nth-child(n+2) { opacity: .85; animation: slice .1s steps(2) infinite; }
+.hero.is-glitch .hero__bg i:nth-child(2) { transform: translate(var(--gx), var(--gy)); }
+.hero.is-glitch .hero__bg i:nth-child(3) { transform: translate(calc(var(--gx) * -1), calc(var(--gy) * -1)); animation-direction: reverse; }
+.hero.is-glitch .hero__altar--ghost { opacity: 1; animation-duration: .1s; }
+.hero.is-glitch .hero__title {
+  text-shadow: 6px 0 var(--glitch-r), -6px 0 var(--glitch-c), 0 0 40px var(--c13);
+  animation: title-jit .1s steps(2) infinite;
+}
+.hero.is-glitch .hero__welcome { text-shadow: 3px 0 var(--glitch-r), -3px 0 var(--glitch-c); }
+.hero.is-glitch .hero__scan { background: repeating-linear-gradient(to bottom, var(--scan) 0 2px, transparent 2px 4px); }
+@keyframes slice-jump {
+  0% { clip-path: inset(0 0 0 0); transform: translateX(0); }
+  33% { clip-path: inset(30% 0 40% 0); transform: translateX(calc(var(--gx) * .6)); }
+  66% { clip-path: inset(62% 0 12% 0); transform: translateX(calc(var(--gx) * -.4)); }
+  100% { clip-path: inset(0 0 0 0); transform: translateX(0); }
+}
+@keyframes title-jit {
+  0% { transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+  50% { transform: translate(calc(var(--gx) * .25), 0); clip-path: inset(18% 0 44% 0); }
+  100% { transform: translate(calc(var(--gx) * -.15), 1px); clip-path: inset(0 0 0 0); }
+}
