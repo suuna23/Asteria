@@ -1,6 +1,6 @@
 /* Hallmark · custom direction (by request: user reference images) · genre: atmospheric · shape: game portal · hero: stage, headline left, altar right · nav: fixed bar with wordmark and one action, plus a numbered side rail · footer: mast with wordmark and links · surface: dark · posture: committed · signature: the 간택의식 altar ritual and live 성좌 messages */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, no character art yet; answered with per-character constellation sigils and portrait slots in assets/portraits */
-/* Hallmark · font: 빛의계승자 (Sandoll HeirofLight) for display and HUD, Pretendard for body text, by request */
+/* Hallmark · font: 빛의계승자 (Sandoll HeirofLight) for the hero headline only, Pretendard elsewhere, Chakra Petch for HUD numerals, by request */
 /* Hallmark · waive 24b · the game HUD spacing follows the reference cards' tighter rhythm, a few 2px steps off the 4px scale */
 
 @font-face {
@@ -32,7 +32,7 @@
 
   --f-body: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
   --f-display: "HeirofLight", "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
-  --f-hud: var(--f-display);
+  --f-hud: "Chakra Petch", "Pretendard", system-ui, sans-serif;
 
   --max: 1240px;
   --gut: clamp(20px, 4vw, 48px);
@@ -81,7 +81,7 @@ body {
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
-h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; font-family: var(--f-display); font-weight: 700; overflow-wrap: break-word; min-width: 0; color: var(--text); }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; font-weight: 800; overflow-wrap: break-word; min-width: 0; color: var(--text); }
 p { margin: 0; }
 ol, ul { margin: 0; padding: 0; list-style: none; }
 :focus-visible { outline: 2px solid var(--star); outline-offset: 3px; }
@@ -98,7 +98,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 44px; padding: 0 22px;
   border: 0; cursor: pointer;
-  font-family: var(--f-display); font-weight: 700; font-size: 15px;
+  font-family: var(--f-body); font-weight: 700; font-size: 15px;
   color: var(--fg); background: var(--bg);
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
   box-shadow: inset 0 0 0 1px var(--bd);
@@ -181,6 +181,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .hero__kicker { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-weight: 600; font-size: 15px; }
 .tag { display: inline-block; padding: 3px 10px; background: var(--blue); color: var(--c1); font-size: 13px; font-weight: 700; }
 .hero__title {
+  font-family: var(--f-display);
   margin-top: 22px;
   font-size: clamp(44px, 7.4vw, 104px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.04;
   text-shadow: 0 0 40px var(--c13);
@@ -196,7 +197,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
 }
 .hero__season-k { font-size: 13px; color: var(--star); font-weight: 600; }
-.hero__season-t { font-family: var(--f-display); font-size: 22px; font-weight: 700; }
+.hero__season-t { font-size: 22px; font-weight: 700; }
 .hero__season-d { font-family: var(--f-hud); font-size: 14px; color: var(--text-2); }
 @media (max-width: 720px) { .hero__season { position: static; margin: 48px var(--gut) 0; } .hero { align-items: start; } }
 
@@ -251,7 +252,6 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .profile__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .profile__art .sigil { position: absolute; inset: 0; width: 100%; height: 100%; }
 .profile__glyph {
-  font-family: var(--f-display);
   position: absolute; left: 24px; bottom: 6px; font-size: clamp(90px, 12vw, 170px); font-weight: 700; line-height: 1;
   color: transparent; -webkit-text-stroke: 1px var(--c-line, var(--line-2)); pointer-events: none;
 }
@@ -291,7 +291,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   position: absolute; left: 34px; right: 26px; bottom: 14px; display: grid; gap: 0;
   text-shadow: 0 1px 8px var(--c16);
 }
-.card__label strong { font-family: var(--f-display); font-size: 18px; font-weight: 700; }
+.card__label strong { font-size: 18px; font-weight: 700; }
 .card__label span { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card::after { content: ""; position: absolute; inset: auto 0 0 0; height: 4px; background: var(--c); opacity: 0; transition: opacity .2s var(--ease); }
 .card:hover { filter: none; transform: translateY(-4px); }
@@ -413,7 +413,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 }
 .pick .sigil { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .9; }
 .pick > :not(.sigil) { position: relative; }
-.pick strong { font-family: var(--f-display); font-size: 24px; }
+.pick strong { font-size: 24px; }
 .pick span { font-size: 14px; color: var(--text-2); }
 .pick em { font-style: normal; font-size: 14px; color: var(--c); }
 .pick:hover { border-color: var(--c); transform: translateY(-3px); }
