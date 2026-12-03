@@ -82,16 +82,15 @@
       prof.style.setProperty("--c", color(c));
       prof.style.setProperty("--c-line", color(c, 40));
       const facts = kind === "constellations"
-        ? [["등급", c.rank], ["계약자", c.contractor || "미정"], ["권능", c.skill], ["특징", c.field]]
+        ? [["등급", c.rank], ["계약자", c.contractor || "미정"], ["권능", c.skill]]
         : [["소속", c.role], ["구분", c.tag]];
       prof.innerHTML = `
-        <div class="profile__art">${sigil(c)}<span class="profile__glyph" aria-hidden="true">${c.name[0]}</span></div>
+        <div class="profile__art">${sigil(c)}<span class="profile__glyph" aria-hidden="true">${c.en}</span></div>
         <div class="profile__body">
           <div class="profile__meta"><span class="chip chip--c">${kind === "constellations" ? c.rank : c.tag}</span>${c.traits.map((t) => `<span class="chip">${t}</span>`).join("")}</div>
           <div><h3 class="profile__name">${c.name}</h3><p class="profile__title">${c.title || c.role}</p></div>
           <p class="profile__quote">“${c.quote}”</p>
           <dl class="profile__facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
-          <p class="profile__note">${c.note}</p>
         </div>`;
       portrait(c, $(".profile__art", prof));
       if (user && !reduce) { prof.classList.remove("is-swap"); void prof.offsetWidth; prof.classList.add("is-swap"); }
@@ -137,8 +136,7 @@
 
   /* ---------- Notice board ---------- */
   $("[data-news]").innerHTML = D.news.map((n, i) => `
-    <li class="board__row${i === 0 ? " is-pin" : ""}"><span class="board__k">${n.k}</span>
-      <details><summary><span class="board__t">${n.t}</span><span class="board__d">${n.d}</span></summary><p>${n.s}</p></details></li>`).join("");
+    <li class="board__row${i === 0 ? " is-pin" : ""}"><span class="board__k">${n.k}</span><span class="board__t">${n.t}</span><span class="board__d">${n.d}</span></li>`).join("");
 
   /* ---------- Curriculum ---------- */
   $("[data-years]").innerHTML = D.curriculum.map((c) => `

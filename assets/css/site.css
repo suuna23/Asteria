@@ -533,3 +533,10 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .qa__q, .qa__a { font-family: var(--f-hud); font-weight: 700; color: var(--blue); flex: none; width: 18px; }
 .qa__a { color: var(--star); }
 @media (max-width: 860px) { .faq__in { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+
+/* edits: English sigil label, flat notice rows */
+.profile__glyph { font-family: var(--f-hud); font-size: clamp(40px, 5.4vw, 76px); letter-spacing: 0; right: 24px; overflow-wrap: break-word; }
+.board__row { grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; }
+.board__row .board__k { padding: 18px 0; }
+.board__row .board__t { padding: 18px 0; }
+@media (max-width: 560px) { .board__row { grid-template-columns: minmax(0, 1fr) auto; } .board__row .board__k { grid-column: 1 / -1; padding: 12px 0 0; } .board__row .board__t { padding: 4px 0 14px; } }
