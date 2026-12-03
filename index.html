@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>아스테리온 각성자 아카데미</title>
-<meta name="description" content="국립 아스테리온 각성자 아카데미. 새해 첫 별이 뜨는 날, 별의 제단에서 성좌의 간택을 받는다.">
+<title>아스테리온 입학처</title>
+<meta name="description" content="국립 아스테리온 각성자 아카데미 입학처. 2027학년도 신입생 모집 안내, 모집요강, 전형 절차, 간택의식 안내.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
@@ -16,33 +16,36 @@
 
 <header class="nav" id="top">
   <div class="nav__in">
-    <a class="brand" href="#top" aria-label="아스테리온 홈">
+    <a class="brand" href="#top" aria-label="아스테리온 입학처 홈">
       <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 24 16 38 20 24 24 20 38 16 24 2 20 16 16Z"/><circle cx="20" cy="20" r="17" fill="none" stroke-width="1.5"/></svg>
-      <span class="brand__word">ASTERION<small>각성자 아카데미</small></span>
+      <span class="brand__word">ASTERION<small>각성자 아카데미 입학처</small></span>
     </a>
     <nav aria-label="주요 메뉴">
       <ul class="nav__links">
-        <li><a href="#world">세계관</a></li>
-        <li><a href="#constellations">성좌</a></li>
-        <li><a href="#students">재학생</a></li>
-        <li><a href="#calendar">학사일정</a></li>
-        <li><a href="#dungeons">던전</a></li>
-        <li><a href="#news">소식</a></li>
+        <li><a href="#guide">모집요강</a></li>
+        <li><a href="#process">전형안내</a></li>
+        <li><a href="#curriculum">교육과정</a></li>
+        <li><a href="#constellations">성좌안내</a></li>
+        <li><a href="#campus">캠퍼스</a></li>
+        <li><a href="#notice">공지사항</a></li>
+        <li><a href="#faq">FAQ</a></li>
       </ul>
     </nav>
-    <a class="btn btn--primary nav__cta" href="#ceremony" data-open-ceremony>입학 신청</a>
+    <a class="btn btn--primary nav__cta" href="#apply" data-open-ceremony>원서접수</a>
   </div>
 </header>
 
 <nav class="rail" aria-label="섹션 이동">
   <ol>
     <li><a href="#hero" aria-label="처음">01</a></li>
-    <li><a href="#world" aria-label="세계관">02</a></li>
-    <li><a href="#constellations" aria-label="성좌">03</a></li>
-    <li><a href="#students" aria-label="재학생">04</a></li>
-    <li><a href="#calendar" aria-label="학사일정">05</a></li>
-    <li><a href="#dungeons" aria-label="던전">06</a></li>
-    <li><a href="#news" aria-label="소식">07</a></li>
+    <li><a href="#guide" aria-label="모집요강">02</a></li>
+    <li><a href="#process" aria-label="전형안내">03</a></li>
+    <li><a href="#curriculum" aria-label="교육과정">04</a></li>
+    <li><a href="#constellations" aria-label="성좌안내">05</a></li>
+    <li><a href="#students" aria-label="재학생 인터뷰">06</a></li>
+    <li><a href="#campus" aria-label="캠퍼스">07</a></li>
+    <li><a href="#notice" aria-label="공지사항">08</a></li>
+    <li><a href="#faq" aria-label="FAQ">09</a></li>
   </ol>
 </nav>
 
@@ -58,61 +61,127 @@
       <path class="altar-star" d="M300 230 312 288 370 300 312 312 300 370 288 312 230 300 288 288Z"/>
     </svg>
     <div class="hero__in">
-      <p class="hero__kicker"><span class="tag">2027학년도</span> 국립 아스테리온 각성자 아카데미</p>
-      <h1 class="hero__title" id="hero-title">새해 첫 별이,<br>당신을 고른다.</h1>
-      <p class="hero__lede">별의 제단에 올라 성좌의 간택을 받으세요. 거절해도 됩니다.</p>
+      <p class="hero__kicker"><span class="tag">2027학년도 신입생 모집</span> 국립 아스테리온 각성자 아카데미</p>
+      <h1 class="hero__title" id="hero-title">입학을<br>환영합니다.</h1>
+      <p class="hero__lede">새해 첫 별이 뜨는 날, 당신의 성좌가 정해집니다.</p>
       <div class="hero__actions">
-        <button class="btn btn--primary btn--lg" type="button" data-open-ceremony>간택의식 입장</button>
-        <a class="btn btn--ghost btn--lg" href="#world">세계관 보기</a>
+        <button class="btn btn--primary btn--lg" type="button" data-open-ceremony>원서접수 · 간택의식 체험</button>
+        <a class="btn btn--ghost btn--lg" href="#guide">모집요강 보기</a>
       </div>
     </div>
-    <aside class="hero__season" aria-label="다음 학사일정">
-      <span class="hero__season-k">1학기 1주차</span>
-      <strong class="hero__season-t">입학식 · 간택의식</strong>
-      <span class="hero__season-d"><span data-countdown="2027-01-01T10:00:00+09:00">D-?</span> · 01.01 대강당</span>
+    <aside class="hero__season" aria-label="입학식 일정">
+      <span class="hero__season-k">입학식 · 간택의식</span>
+      <strong class="hero__season-t"><span data-countdown="2027-01-01T10:00:00+09:00">D-?</span></strong>
+      <span class="hero__season-d">2027.01.01 10:00 대강당 별의 제단</span>
     </aside>
   </section>
 
-  <!-- HUD STRIP -->
-  <section class="hud" aria-label="학사 정보">
-    <div class="hud__in">
-      <div class="hud__cell hud__cell--lead"><span>입학</span><strong>D-<b data-countdown-num="2027-01-01T10:00:00+09:00">?</b></strong></div>
-      <div class="hud__cell"><span>학제</span><strong>4년제 · 전원 기숙</strong></div>
-      <div class="hud__cell"><span>계약</span><strong>1인 1성좌</strong></div>
-      <div class="hud__cell"><span>정산</span><strong>매주 금요일 ★</strong></div>
-      <div class="hud__cell"><span>소등</span><strong>23:00</strong></div>
+  <!-- QUICK MENU -->
+  <nav class="quick" aria-label="빠른 메뉴">
+    <ul class="quick__in">
+      <li><a href="#guide"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h12l6 6v18H8Z"/><path d="M20 4v6h6M12 16h10M12 21h10"/></svg>모집요강</a></li>
+      <li><a href="#process"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="20"/><path d="M5 13h22M11 4v6M21 4v6"/></svg>전형일정</a></li>
+      <li><a href="#apply" data-open-ceremony><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 19 13 29 16 19 19 16 29 13 19 3 16 13 13Z"/></svg>원서접수</a></li>
+      <li><a href="#curriculum"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12 16 6l13 6-13 6Z"/><path d="M9 15v7c4 3 10 3 14 0v-7"/></svg>교육과정</a></li>
+      <li><a href="#campus"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28V14L16 5l12 9v14"/><path d="M12 28v-8h8v8"/></svg>기숙사 · 캠퍼스</a></li>
+      <li><a href="#faq"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M12.5 12.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.3-1.5 2.3v1M16 23v.5"/></svg>입학 FAQ</a></li>
+    </ul>
+  </nav>
+
+  <!-- GREETING -->
+  <section class="section greet" aria-labelledby="greet-title">
+    <div class="wrap greet__in">
+      <div class="greet__mark" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="44" stroke-dasharray="2 6"/><path d="M60 22 66 54 98 60 66 66 60 98 54 66 22 60 54 54Z"/></svg>
+      </div>
+      <div class="greet__body">
+        <h2 id="greet-title">신입생 여러분께</h2>
+        <p class="greet__lead">아스테리온은 4년제 국립 각성자 아카데미입니다. 전원 기숙사에서 생활하며, 성좌와 계약해 게이트에 맞설 각성자를 기릅니다.</p>
+        <p>간택은 받을지 말지 본인이 고르시면 됩니다. 전부 거절하셔도 규정 위반은 아닙니다. 묻지 않으신 것은 말씀드리지 않으니, 궁금한 점은 꼭 질문해 주십시오.</p>
+        <p class="greet__sign">학사처 <strong>회수인</strong></p>
+      </div>
     </div>
   </section>
 
-  <!-- WORLD / FEATURES -->
-  <section class="section world" id="world" aria-labelledby="world-title">
+  <!-- GUIDE -->
+  <section class="section guide" id="guide" aria-labelledby="guide-title">
     <div class="wrap">
-      <div class="head">
-        <h2 id="world-title">시험은 던전, 과제는 보고서.</h2>
-        <p>10년 전부터 게이트가 열린 현대 한국. 각성자는 성좌와 계약해 힘을 받는다.</p>
+      <div class="head head--row">
+        <h2 id="guide-title">모집요강</h2>
+        <p>2027학년도 1학기 신입생 모집. 세부 인원은 학사처 공고를 따릅니다.</p>
       </div>
-      <ol class="features">
-        <li class="feature">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M24 8 28 20 40 24 28 28 24 40 20 28 8 24 20 20Z"/></svg>
-          <h3>간택</h3>
-          <p>별의 제단에 오르면 성좌들이 빛으로 간택을 보낸다. 받을지 말지는 당신이 고른다.</p>
-        </li>
-        <li class="feature">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="24" r="9"/><circle cx="32" cy="24" r="9"/><path d="M24 4v6M24 38v6"/></svg>
-          <h3>계약</h3>
-          <p>1인 1성좌. 화신은 계약자 반경 100m 안에 머문다. 룸메이트 분쟁의 주된 원인.</p>
-        </li>
-        <li class="feature">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42V20L24 6l18 14v22"/><path d="M18 42V28h12v14"/></svg>
-          <h3>던전</h3>
-          <p>F부터 S까지. 훈련던전에서 실전 게이트로. 점수는 시간, 기여도, 생존.</p>
-        </li>
-        <li class="feature">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 30 18 44 18 33 27 37 42 24 33 11 42 15 27 4 18 18 18Z"/></svg>
-          <h3>정산</h3>
-          <p>성좌 후원 ★은 학점이 된다. 금요일 게시판 앞에서 희비가 갈린다.</p>
-        </li>
+      <div class="table">
+        <table>
+          <tbody>
+            <tr><th scope="row">모집 단위</th><td>1학년 신입생 (전원 성인)</td></tr>
+            <tr><th scope="row">학제</th><td>4년제, 전원 기숙</td></tr>
+            <tr><th scope="row">전형</th><td>간택의식. 입학식 날 별의 제단에서 성좌의 간택을 받고, 받을지 거절할지 본인이 선택</td></tr>
+            <tr><th scope="row">계약</th><td>1인 1성좌. 해지 시 스킬 회수</td></tr>
+            <tr><th scope="row">무계약 입학</th><td>정상 입학. 이후 언제든 계약 가능 (축제 · 공개평가 때 재간택 기회)</td></tr>
+            <tr><th scope="row">학점</th><td>시험 점수와 성좌 후원 ★ 합산. 무계약자는 ★ 대신 실기 점수</td></tr>
+            <tr><th scope="row">학사 경고</th><td>★ 0이면 경고, 두 학기 연속이면 학년말 제적심사</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section process" id="process" aria-labelledby="proc-title">
+    <div class="wrap">
+      <div class="head head--row">
+        <h2 id="proc-title">입학 절차</h2>
+        <p>입학식 당일 순서. 이름이 불리면 단상으로 올라가세요.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="steps__n">1</span><h3>대강당 입장</h3><p>01.01 오전, 유리 돔 아래 신입생 좌석 착석.</p></li>
+        <li><span class="steps__n">2</span><h3>별의 제단</h3><p>호명 순서대로 원형 마법진에 올라선다.</p></li>
+        <li><span class="steps__n">3</span><h3>간택</h3><p>관심 있는 성좌가 빛과 메시지를 보낸다.</p></li>
+        <li><span class="steps__n">4</span><h3>선택</h3><p>받을 성좌를 고르거나 전부 거절한다.</p></li>
+        <li><span class="steps__n">5</span><h3>계약 등록</h3><p>학사처 회수인이 도장을 찍는다. 이어서 기숙사 배정.</p></li>
       </ol>
+
+      <div class="calendar" id="calendar">
+        <div class="calendar__head">
+          <h3>학사일정</h3>
+          <div class="seg" role="tablist" aria-label="학기 선택">
+            <button type="button" role="tab" aria-selected="true" data-term="1학기">1학기</button>
+            <button type="button" role="tab" aria-selected="false" data-term="2학기">2학기</button>
+          </div>
+        </div>
+        <ol class="timeline" data-timeline></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURRICULUM -->
+  <section class="section curriculum" id="curriculum" aria-labelledby="cur-title">
+    <div class="wrap">
+      <div class="head head--row">
+        <h2 id="cur-title">교육과정</h2>
+        <p>시험은 던전, 과제는 보고서.</p>
+      </div>
+      <ol class="years" data-years></ol>
+      <div class="week">
+        <div class="week__col">
+          <h3>주간 시간표</h3>
+          <dl class="week__tt" data-timetable></dl>
+        </div>
+        <div class="week__col">
+          <h3>하루 일과</h3>
+          <ol class="week__day">
+            <li><time>07:00</time>기상 · 점호</li>
+            <li><time>08:00</time>학식</li>
+            <li><time>09:00</time>이론 수업</li>
+            <li><time>12:00</time>점심</li>
+            <li><time>13:00</time>실기 수업</li>
+            <li><time>19:00</time>자율훈련 · 동아리</li>
+            <li><time>23:00</time>소등</li>
+          </ol>
+        </div>
+      </div>
+      <h3 class="sub">학사 던전</h3>
+      <ol class="dg-list" data-dungeons></ol>
     </div>
   </section>
 
@@ -120,8 +189,8 @@
   <section class="section roster" id="constellations" aria-labelledby="const-title">
     <div class="wrap">
       <div class="head head--row">
-        <h2 id="const-title">당신을 지켜보는 성좌</h2>
-        <p>강등된 세 여신부터 지각한 용까지. 카드를 고르면 자세히 볼 수 있다.</p>
+        <h2 id="const-title">성좌 안내</h2>
+        <p>올해 간택의식을 지켜볼 성좌들. 카드를 고르면 자세히 볼 수 있습니다.</p>
       </div>
       <div class="profile" data-profile="constellations" aria-live="polite"></div>
       <div class="cards" role="tablist" aria-label="성좌 목록" data-cards="constellations"></div>
@@ -132,71 +201,55 @@
   <section class="section roster roster--students" id="students" aria-labelledby="stu-title">
     <div class="wrap">
       <div class="head head--row">
-        <h2 id="stu-title">같은 기숙사, 다른 사정</h2>
-        <p>수석, 차석, 늦깎이, 교환학생. 그리고 도장만 찍는 학사처 직원.</p>
+        <h2 id="stu-title">재학생 인터뷰</h2>
+        <p>먼저 입학한 선배들이 전하는 한마디.</p>
       </div>
       <div class="profile" data-profile="students" aria-live="polite"></div>
       <div class="cards" role="tablist" aria-label="재학생 목록" data-cards="students"></div>
     </div>
   </section>
 
-  <!-- CALENDAR -->
-  <section class="section calendar" id="calendar" aria-labelledby="cal-title">
+  <!-- CAMPUS -->
+  <section class="section campus" id="campus" aria-labelledby="campus-title">
     <div class="wrap">
       <div class="head head--row">
-        <h2 id="cal-title">학사일정</h2>
-        <div class="seg" role="tablist" aria-label="학기 선택">
-          <button type="button" role="tab" aria-selected="true" data-term="1학기">1학기</button>
-          <button type="button" role="tab" aria-selected="false" data-term="2학기">2학기</button>
-        </div>
+        <h2 id="campus-title">캠퍼스 안내</h2>
+        <p>4년 동안 지낼 곳. 소등은 23시입니다.</p>
       </div>
-      <ol class="timeline" data-timeline></ol>
-      <div class="daily">
-        <h3>하루 일과</h3>
-        <ol>
-          <li><time>07:00</time>기상 · 점호</li>
-          <li><time>08:00</time>학식</li>
-          <li><time>09:00</time>이론 수업</li>
-          <li><time>13:00</time>실기 수업</li>
-          <li><time>19:00</time>자율훈련 · 동아리</li>
-          <li><time>23:00</time>소등</li>
-        </ol>
-      </div>
+      <ul class="campus__grid" data-campus></ul>
     </div>
   </section>
 
-  <!-- DUNGEONS -->
-  <section class="section dungeons" id="dungeons" aria-labelledby="dg-title">
+  <!-- NOTICE -->
+  <section class="section notice" id="notice" aria-labelledby="notice-title">
     <div class="wrap">
       <div class="head head--row">
-        <h2 id="dg-title">학사 던전</h2>
-        <ol class="grades" aria-label="던전 등급">
-          <li>F</li><li>E</li><li>D</li><li>C</li><li>B</li><li>A</li><li>S</li>
-        </ol>
+        <h2 id="notice-title">공지사항</h2>
       </div>
-      <ol class="dg-list" data-dungeons></ol>
+      <ul class="board" data-news></ul>
     </div>
   </section>
 
-  <!-- NEWS -->
-  <section class="section news" id="news" aria-labelledby="news-title">
-    <div class="wrap">
-      <div class="head head--row">
-        <h2 id="news-title">학사처 소식</h2>
+  <!-- FAQ -->
+  <section class="section faq" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq__in">
+      <div class="head">
+        <h2 id="faq-title">입학 FAQ</h2>
+        <p>더 궁금한 점은 학사처로. 질문하지 않으면 답하지 않습니다.</p>
       </div>
-      <ol class="news__list" data-news></ol>
+      <div class="faq__list" data-faq></div>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="cta" id="ceremony" aria-labelledby="cta-title">
+  <!-- APPLY -->
+  <section class="cta" id="apply" aria-labelledby="cta-title">
     <div class="wrap cta__in">
       <svg class="cta__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 24 16 38 20 24 24 20 38 16 24 2 20 16 16Z"/></svg>
       <div>
-        <h2 id="cta-title">별의 제단이 비어 있다.</h2>
-        <p>다음 차례는 당신. 성좌 미정으로도 정상 입학이 가능하다.</p>
+        <h2 id="cta-title">별의 제단이 비어 있습니다.</h2>
+        <p>다음 차례는 당신입니다. 간택의식을 미리 체험해 보세요.</p>
       </div>
-      <button class="btn btn--primary btn--lg" type="button" data-open-ceremony>간택의식 입장</button>
+      <button class="btn btn--primary btn--lg" type="button" data-open-ceremony>원서접수</button>
     </div>
   </section>
 </main>
@@ -205,23 +258,21 @@
   <div class="wrap foot__in">
     <div class="foot__brand">
       <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 24 16 38 20 24 24 20 38 16 24 2 20 16 16Z"/><circle cx="20" cy="20" r="17" fill="none" stroke-width="1.5"/></svg>
-      <p>국립 아스테리온 각성자 아카데미<br><small>전원 성인 · 허구의 세계관입니다</small></p>
+      <p>국립 아스테리온 각성자 아카데미 입학처<br><small>입학 문의: 학사처 회수인 · 이 사이트는 허구의 세계관입니다</small></p>
     </div>
     <ul class="foot__links">
-      <li><a href="#world">세계관</a></li>
-      <li><a href="#constellations">성좌</a></li>
-      <li><a href="#students">재학생</a></li>
-      <li><a href="#calendar">학사일정</a></li>
-      <li><a href="#dungeons">던전</a></li>
-      <li><a href="#news">소식</a></li>
+      <li><a href="#guide">모집요강</a></li>
+      <li><a href="#process">전형안내</a></li>
+      <li><a href="#curriculum">교육과정</a></li>
+      <li><a href="#campus">캠퍼스</a></li>
+      <li><a href="#notice">공지사항</a></li>
+      <li><a href="#faq">FAQ</a></li>
     </ul>
   </div>
 </footer>
 
-<!-- 성좌 메시지 알림 -->
 <div class="toasts" aria-live="polite" aria-label="성좌 메시지"></div>
 
-<!-- 간택의식 -->
 <dialog class="rite" aria-labelledby="rite-title">
   <div class="rite__in">
     <header class="rite__head">

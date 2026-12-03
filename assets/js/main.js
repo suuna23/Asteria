@@ -135,9 +135,23 @@
       <p class="dg__rule">${g.rule}</p>
     </li>`).join("");
 
-  /* ---------- News ---------- */
-  $("[data-news]").innerHTML = D.news.map((n) => `
-    <li class="news__item"><p class="news__k"><b>${n.k}</b><span>${n.d}</span></p><h3>${n.t}</h3><p>${n.s}</p></li>`).join("");
+  /* ---------- Notice board ---------- */
+  $("[data-news]").innerHTML = D.news.map((n, i) => `
+    <li class="board__row${i === 0 ? " is-pin" : ""}"><span class="board__k">${n.k}</span>
+      <details><summary><span class="board__t">${n.t}</span><span class="board__d">${n.d}</span></summary><p>${n.s}</p></details></li>`).join("");
+
+  /* ---------- Curriculum ---------- */
+  $("[data-years]").innerHTML = D.curriculum.map((c) => `
+    <li class="year"><span class="year__y">${c.y}</span><h3>${c.t}</h3><p>${c.s}</p></li>`).join("");
+  $("[data-timetable]").innerHTML = D.timetable.map(([d, t]) => `<div><dt>${d}</dt><dd>${t}</dd></div>`).join("");
+
+  /* ---------- Campus ---------- */
+  $("[data-campus]").innerHTML = D.facilities.map((f, i) => `
+    <li class="place"><span class="place__n">${String(i + 1).padStart(2, "0")}</span><h3>${f.n}</h3><p>${f.s}</p></li>`).join("");
+
+  /* ---------- FAQ ---------- */
+  $("[data-faq]").innerHTML = D.faq.map((f, i) => `
+    <details class="qa"${i === 0 ? " open" : ""}><summary><span class="qa__q">Q</span>${f.q}</summary><p><span class="qa__a">A</span>${f.a}</p></details>`).join("");
 
   /* ---------- Starfield ---------- */
   const cv = $(".hero__sky");
