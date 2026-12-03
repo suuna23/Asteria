@@ -162,12 +162,12 @@
       cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = Math.round((W * H) / 2600);
       stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.6 }));
+      sample();
       draw(0);
     }
     let glitch = 0, bands = [];
     function draw(t) {
       ctx.clearRect(0, 0, W, H);
-      const shift = glitch ? (Math.random() - 0.5) * 18 : 0;
       for (const s of stars) {
         const tw = reduce ? 0.8 : 0.55 + 0.45 * Math.sin(t / 900 * s.s + s.p);
         let x = s.x + mx * s.z * 14, y = s.y + my * s.z * 10;
@@ -176,14 +176,80 @@
         ctx.fillStyle = s.z > 0.92 ? "#f1d48a" : "#dfe7ff";
         ctx.beginPath(); ctx.arc(x, y, s.z * 1.4 + 0.2, 0, 6.283); ctx.fill();
       }
-      if (glitch) {
-        for (const b of bands) {
-          ctx.globalAlpha = b.a;
-          ctx.fillStyle = b.c;
-          ctx.fillRect(b.x + shift, b.y, b.w, b.h);
+      ctx.globalAlpha = 1;
+      drawAscii(t);
+    }
+    // ASCII mosaic: the hero photo, sampled into a glyph grid that drifts over its bright parts
+    const ac = $(".hero__ascii");
+    const actx = ac && ac.getContext("2d");
+    const GLYPHS = " .:-+=*t2#";
+    let cell = 12, cols = 0, rows = 0, px = null, lastA = 0;
+    const photo = new Image();
+    photo.onload = () => sample();
+    if (ac && !reduce) photo.src = getComputedStyle($(".hero__bg i")).backgroundImage.slice(5, -2);
+    function sample() {
+      if (!photo.naturalWidth || !W) return;
+      cell = W < 720 ? 9 : 12;
+      cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
+      ac.width = W * dpr; ac.height = H * dpr; actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const s = document.createElement("canvas"); s.width = cols; s.height = rows;
+      const sx = s.getContext("2d", { willReadFrequently: true });
+      // match .hero__bg i: inset -2%, background-size cover, centred
+      const bw = W * 1.04, bh = H * 1.04, k = Math.max(bw / photo.naturalWidth, bh / photo.naturalHeight);
+      const dw = photo.naturalWidth * k, dh = photo.naturalHeight * k;
+      sx.drawImage(photo, (-W * 0.02 + (bw - dw) / 2) / cell, (-H * 0.02 + (bh - dh) / 2) / cell, dw / cell, dh / cell);
+      try { px = sx.getImageData(0, 0, cols, rows).data; } catch { px = null; }
+    }
+    const hash = (a, b, c) => { const h = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5; return h - Math.floor(h); };
+    const blobs = [
+      { x: .66, y: .40, ax: .08, ay: .08, f: 1.0, r: 14 },
+      { x: .84, y: .55, ax: .07, ay: .12, f: 0.7, r: 12 },
+      { x: .55, y: .74, ax: .10, ay: .06, f: 0.5, r: 11 },
+      { x: .90, y: .24, ax: .05, ay: .08, f: 1.3, r: 9 }
+    ];
+    let slices = [];
+    const rollSlices = () => {
+      slices = Array.from({ length: 3 + Math.floor(Math.random() * 5) }, () => ({
+        r: Math.floor(Math.random() * rows), h: 1 + Math.floor(Math.random() * 6), dx: Math.round((Math.random() - 0.5) * 24)
+      }));
+    };
+    function drawAscii(t) {
+      if (!px || t - lastA < 50) return;
+      lastA = t;
+      actx.clearRect(0, 0, W, H);
+      actx.font = `600 ${cell}px ${getComputedStyle(document.body).getPropertyValue("--f-hud")}`;
+      actx.textAlign = "center"; actx.textBaseline = "middle";
+      const tick = Math.floor(t / 110), boost = glitch ? 1.7 : 1, wide = W >= 900;
+      const live = blobs.map((b, i) => ({
+        c: (b.x + b.ax * Math.sin(t / 2600 * b.f + i * 2)) * cols,
+        r: (b.y + b.ay * Math.cos(t / 3100 * b.f + i)) * rows,
+        rad: b.r * boost * (wide ? 1 : 1.2) * (0.85 + 0.15 * Math.sin(t / 700 + i * 3))
+      }));
+      for (let r = 0; r < rows; r++) {
+        const sl = glitch && slices.find((s) => r >= s.r && r < s.r + s.h);
+        for (let c = 0; c < cols; c++) {
+          let m = 0;
+          for (const b of live) { const d = Math.hypot((c - b.c) * 0.8, r - b.r) / b.rad; if (d < 1) m = Math.max(m, 1 - d); }
+          if (sl && c > cols * 0.4) m = Math.max(m, 0.55);
+          // keep the headline column (desktop) or the text block (phone) clear
+          m *= wide ? Math.min(1, Math.max(0, (c / cols - 0.36) / 0.16)) : Math.min(1, Math.max(0, (r / rows - 0.48) / 0.12));
+          const n = hash(c, r, tick);
+          if (m < 0.08 + n * 0.32) continue;
+          const sc = Math.min(cols - 1, Math.max(0, c - (sl ? sl.dx : 0)));
+          const i = (r * cols + sc) * 4, R = px[i], G = px[i + 1], B = px[i + 2];
+          const L = (R * 0.3 + G * 0.59 + B * 0.11) / 255;
+          const lift = 1.2 + m * 1.4;
+          const g = n > 0.9 ? GLYPHS[1 + Math.floor(hash(r, c, tick) * 9)] : GLYPHS[Math.min(8, Math.floor((L * 1.5 + m * 0.35) * 9))];
+          if (g === " ") continue;
+          actx.globalAlpha = m * 0.22;
+          actx.fillStyle = `rgb(${R},${G},${B})`;
+          actx.fillRect(c * cell, r * cell, cell - 1, cell - 1);
+          actx.globalAlpha = Math.min(1, 0.3 + m * 0.9);
+          actx.fillStyle = `rgb(${Math.min(255, R * lift + 24)},${Math.min(255, G * lift + 20)},${Math.min(255, B * lift + 10)})`;
+          actx.fillText(g, c * cell + cell / 2, r * cell + cell / 2);
         }
       }
-      ctx.globalAlpha = 1;
+      actx.globalAlpha = 1;
     }
     function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
 
@@ -196,19 +262,18 @@
         cl.classList.add("hero__altar--ghost", "hero__altar--" + k);
         altar.after(cl);
       });
-      const palette = ["#ff3b6b", "#2fe0ff", "#f1d48a", "#2f6bff"];
       const burst = () => {
         const n = 8 + Math.floor(Math.random() * 10);
         bands = Array.from({ length: n }, () => ({
           x: Math.random() * W * 0.6, y: Math.random() * H, w: W * (0.15 + Math.random() * 0.6),
-          h: 2 + Math.random() * 28, dx: (Math.random() - 0.5) * 160,
-          a: 0.15 + Math.random() * 0.4, c: palette[Math.floor(Math.random() * palette.length)]
+          h: 2 + Math.random() * 28, dx: (Math.random() - 0.5) * 160
         }));
+        rollSlices();
         glitch = 1;
         hero.style.setProperty("--gx", ((Math.random() < .5 ? -1 : 1) * (10 + Math.random() * 26)).toFixed(1) + "px");
         hero.style.setProperty("--gy", ((Math.random() - 0.5) * 12).toFixed(1) + "px");
         hero.classList.add("is-glitch");
-        const flicker = setInterval(() => { bands.forEach((b) => { b.y = Math.random() * H; b.dx = (Math.random() - 0.5) * 160; }); hero.style.setProperty("--gx", ((Math.random() - 0.5) * 60).toFixed(1) + "px"); }, 60);
+        const flicker = setInterval(() => { bands.forEach((b) => { b.y = Math.random() * H; b.dx = (Math.random() - 0.5) * 160; }); hero.style.setProperty("--gx", ((Math.random() - 0.5) * 60).toFixed(1) + "px"); rollSlices(); }, 60);
         setTimeout(() => { clearInterval(flicker); glitch = 0; hero.classList.remove("is-glitch"); }, 220 + Math.random() * 380);
         setTimeout(burst, 900 + Math.random() * 2100);
       };

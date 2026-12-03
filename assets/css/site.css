@@ -624,3 +624,7 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   50% { transform: translate(calc(var(--gx) * .25), 0); clip-path: inset(18% 0 44% 0); }
   100% { transform: translate(calc(var(--gx) * -.15), 1px); clip-path: inset(0 0 0 0); }
 }
+
+/* ---------- Hero ASCII mosaic (drawn by main.js from hero-bg.jpg) ---------- */
+.hero__ascii { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) { .hero__ascii { display: none; } }
