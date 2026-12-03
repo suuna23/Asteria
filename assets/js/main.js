@@ -164,18 +164,55 @@
       stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random(), p: Math.random() * 6.28, s: 0.4 + Math.random() * 1.6 }));
       draw(0);
     }
+    let glitch = 0, bands = [];
     function draw(t) {
       ctx.clearRect(0, 0, W, H);
+      const shift = glitch ? (Math.random() - 0.5) * 18 : 0;
       for (const s of stars) {
         const tw = reduce ? 0.8 : 0.55 + 0.45 * Math.sin(t / 900 * s.s + s.p);
-        const x = s.x + mx * s.z * 14, y = s.y + my * s.z * 10;
+        let x = s.x + mx * s.z * 14, y = s.y + my * s.z * 10;
+        if (glitch) for (const b of bands) if (y > b.y && y < b.y + b.h) x += b.dx;
         ctx.globalAlpha = (0.25 + s.z * 0.75) * tw;
         ctx.fillStyle = s.z > 0.92 ? "#f1d48a" : "#dfe7ff";
         ctx.beginPath(); ctx.arc(x, y, s.z * 1.4 + 0.2, 0, 6.283); ctx.fill();
       }
+      if (glitch) {
+        for (const b of bands) {
+          ctx.globalAlpha = b.a;
+          ctx.fillStyle = b.c;
+          ctx.fillRect(b.x + shift, b.y, b.w, b.h);
+        }
+      }
       ctx.globalAlpha = 1;
     }
     function loop(t) { draw(t); raf = requestAnimationFrame(loop); }
+
+    // Glitch: short bursts every few seconds (off under reduced motion)
+    const hero = cv.closest(".hero");
+    const altar = $(".hero__altar", hero);
+    if (altar && !reduce) {
+      ["r", "c"].forEach((k) => {
+        const cl = altar.cloneNode(true);
+        cl.classList.add("hero__altar--ghost", "hero__altar--" + k);
+        altar.after(cl);
+      });
+      const palette = ["#ff3b6b", "#2fe0ff", "#f1d48a", "#2f6bff"];
+      const burst = () => {
+        const n = 3 + Math.floor(Math.random() * 5);
+        bands = Array.from({ length: n }, () => ({
+          x: Math.random() * W * 0.6, y: Math.random() * H, w: W * (0.15 + Math.random() * 0.6),
+          h: 1 + Math.random() * 10, dx: (Math.random() - 0.5) * 60,
+          a: 0.08 + Math.random() * 0.22, c: palette[Math.floor(Math.random() * palette.length)]
+        }));
+        glitch = 1;
+        hero.style.setProperty("--gx", ((Math.random() - 0.5) * 16).toFixed(1) + "px");
+        hero.style.setProperty("--gy", ((Math.random() - 0.5) * 6).toFixed(1) + "px");
+        hero.classList.add("is-glitch");
+        setTimeout(() => { glitch = 0; hero.classList.remove("is-glitch"); }, 140 + Math.random() * 220);
+        setTimeout(burst, 2200 + Math.random() * 3800);
+      };
+      setTimeout(burst, 1800);
+    }
     size();
     addEventListener("resize", size);
     if (!reduce) {

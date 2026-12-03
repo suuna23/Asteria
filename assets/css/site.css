@@ -10,6 +10,9 @@
 }
 
 :root {
+  --glitch-r: #ff3b6b;
+  --glitch-c: #2fe0ff;
+  --scan: rgba(255, 255, 255, .035);
   --ink-0: #05070d;
   --ink-1: #0a0e18;
   --ink-2: #111827;
@@ -546,3 +549,38 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .hero__actions { animation: welcome 1s var(--ease) 1.4s both; }
 @keyframes welcome { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .hero__welcome, .hero__lede, .hero__actions { animation: none; } }
+
+/* ---------- Background glitch ---------- */
+.hero__scan {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--scan) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+.hero__scan::after { /* slow rolling band */
+  content: ""; position: absolute; left: 0; right: 0; height: 18%; top: -20%;
+  background: linear-gradient(to bottom, transparent, var(--scan), transparent);
+  animation: roll 7s linear infinite;
+}
+@keyframes roll { to { transform: translateY(650%); } }
+
+.hero__altar--ghost { opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.hero__altar--r { stroke: var(--glitch-r); }
+.hero__altar--c { stroke: var(--glitch-c); }
+.hero__altar--ghost .altar-star { filter: none; }
+.hero__altar--r .altar-star { fill: var(--glitch-r); }
+.hero__altar--c .altar-star { fill: var(--glitch-c); }
+.hero.is-glitch .hero__altar--ghost { opacity: .75; animation: slice .18s steps(2) infinite; }
+.hero.is-glitch .hero__altar--r { transform: translate(var(--gx, 6px), var(--gy, 0)); }
+.hero.is-glitch .hero__altar--c { transform: translate(calc(var(--gx, 6px) * -1), calc(var(--gy, 0px) * -1)); animation-direction: reverse; }
+.hero.is-glitch .hero__altar:not(.hero__altar--ghost) { transform: translateX(calc(var(--gx, 6px) * .3)); }
+.hero.is-glitch .hero__title { text-shadow: 2px 0 var(--glitch-r), -2px 0 var(--glitch-c), 0 0 40px var(--c13); }
+@keyframes slice {
+  0% { clip-path: inset(10% 0 62% 0); }
+  25% { clip-path: inset(48% 0 30% 0); }
+  50% { clip-path: inset(72% 0 8% 0); }
+  75% { clip-path: inset(24% 0 54% 0); }
+  100% { clip-path: inset(58% 0 22% 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__scan::after { animation: none; display: none; }
+}
