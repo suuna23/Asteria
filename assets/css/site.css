@@ -540,3 +540,14 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 .board__row .board__k { padding: 18px 0; }
 .board__row .board__t { padding: 18px 0; }
 @media (max-width: 560px) { .board__row { grid-template-columns: minmax(0, 1fr) auto; } .board__row .board__k { grid-column: 1 / -1; padding: 12px 0 0; } .board__row .board__t { padding: 4px 0 14px; } }
+
+/* hero: academy name biggest, welcome line fades in after */
+.hero__title { font-size: clamp(46px, 7.2vw, 100px); line-height: 1.08; }
+.hero__welcome {
+  margin-top: 22px; font-size: clamp(26px, 3.2vw, 44px); font-weight: 700; color: var(--star);
+  animation: welcome 1.1s var(--ease) .6s both;
+}
+.hero__lede { animation: welcome 1s var(--ease) 1.1s both; }
+.hero__actions { animation: welcome 1s var(--ease) 1.4s both; }
+@keyframes welcome { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .hero__welcome, .hero__lede, .hero__actions { animation: none; } }
