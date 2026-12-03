@@ -5,12 +5,7 @@
 
 @font-face {
   font-family: "HeirofLight";
-  src: url("../fonts/HeirofLightRegular.woff2") format("woff2"), url("../fonts/HeirofLightRegular.woff") format("woff"), url("../fonts/HeirofLightRegular.ttf") format("truetype"), local("HeirofLight Regular"), local("빛의계승자 Regular");
-  font-weight: 400; font-display: swap;
-}
-@font-face {
-  font-family: "HeirofLight";
-  src: url("../fonts/HeirofLightBold.woff2") format("woff2"), url("../fonts/HeirofLightBold.woff") format("woff"), url("../fonts/HeirofLightBold.ttf") format("truetype"), local("HeirofLight Bold"), local("빛의계승자 Bold");
+  src: url("../fonts/HeirofLightBold.woff2") format("woff2");
   font-weight: 700; font-display: swap;
 }
 
