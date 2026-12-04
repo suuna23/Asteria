@@ -142,9 +142,9 @@ def svg(ink, accent, bg, hairc, orbitc):
   <path d="{' '.join(corners)}"/>
 </g>
 <g fill="{ink}">
-  <path fill-rule="evenodd" stroke="{ink}" stroke-width="2" d="{' '.join(glyph_d)}"/>
+  <path fill-rule="evenodd" stroke="{ink}" stroke-width="1" d="{' '.join(glyph_d)}"/>
   <path d="{top_d}"/>
-  <path stroke="{ink}" stroke-width="2" d="{acad_d}"/>
+  <path stroke="{ink}" stroke-width="1" d="{acad_d}"/>
 </g>
 <g stroke="{ink}">{''.join(ornaments_ink)}</g>
 <g fill="{accent}">
