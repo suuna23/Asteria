@@ -7,7 +7,8 @@ from fontTools.pens.transformPen import TransformPen
 BASE = sys.argv[1]
 OUT = sys.argv[2]
 WORDFONT = sys.argv[3] if len(sys.argv) > 3 else "cormorant-light.ttf"
-TRACKF = float(sys.argv[4]) if len(sys.argv) > 4 else 0.32
+TRACKF = float(sys.argv[4]) if len(sys.argv) > 4 else 0.10
+XS = float(sys.argv[6]) if len(sys.argv) > 6 else 1.6   # horizontal stretch of the letters
 SUFFIX = sys.argv[5] if len(sys.argv) > 5 else ""
 
 def font(fn):
@@ -61,7 +62,7 @@ def spark(cx, cy, r, w=0.18):
 # ---------------- layout ----------------
 W, H = 1600, 900
 CX, CY = W / 2, H / 2
-SIZE = 168
+SIZE = 140
 BASE_Y = CY + 70
 t, gs, cmap, upm = font(WORDFONT)
 s = SIZE / upm
@@ -69,11 +70,11 @@ cap = t["OS/2"].sCapHeight * s
 TRACK = TRACKF * SIZE
 
 word = "ASTERION"
-advs = [t['hmtx'][cmap[ord(c)]][0] * s for c in word]
+advs = [t['hmtx'][cmap[ord(c)]][0] * s * XS for c in word]
 # the O is replaced by a custom ring; give it a fixed advance
 o_idx = word.index("O")
 ring_r = cap * 0.52
-advs[o_idx] = ring_r * 2 + 0.06 * SIZE
+advs[o_idx] = ring_r * 2 * XS + 0.06 * SIZE
 total = sum(advs) + TRACK * (len(word) - 1)
 x = CX - total / 2
 
@@ -83,7 +84,7 @@ for i, ch in enumerate(word):
     pos[ch + str(i)] = x
     if ch != "O":
         pen = SVGPathPen(gs)
-        gs[cmap[ord(ch)]].draw(TransformPen(pen, (s, 0, 0, -s, x, BASE_Y)))
+        gs[cmap[ord(ch)]].draw(TransformPen(pen, (s * XS, 0, 0, -s, x, BASE_Y)))
         glyph_d.append(pen.getCommands())
     x += advs[i] + TRACK
 
@@ -91,8 +92,8 @@ for i, ch in enumerate(word):
 ox = pos["O" + str(o_idx)] + advs[o_idx] / 2
 oy = BASE_Y - cap / 2
 ornaments_ink = []
-ornaments_ink.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{ring_r:.1f}" fill="none" stroke-width="{0.016*SIZE:.1f}"/>')
-ornaments_ink.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{ring_r - 0.016*SIZE*4:.1f}" fill="none" stroke-width="1.1"/>')
+ornaments_ink.append(f'<ellipse cx="{ox:.1f}" cy="{oy:.1f}" rx="{ring_r*XS:.1f}" ry="{ring_r:.1f}" fill="none" stroke-width="{0.016*SIZE:.1f}"/>')
+ornaments_ink.append(f'<ellipse cx="{ox:.1f}" cy="{oy:.1f}" rx="{ring_r*XS - 0.016*SIZE*4:.1f}" ry="{ring_r - 0.016*SIZE*4:.1f}" fill="none" stroke-width="1.1"/>')
 star_d = star(ox, oy, ring_r * 0.62, ring_r * 0.30, ring_r * 0.075)
 
 # hairline extensions: A's left foot runs out, N's right top runs out
