@@ -15,7 +15,7 @@ def font(fn):
     t = TTFont(f"{BASE}/fonts/{fn}")
     return t, t.getGlyphSet(), t.getBestCmap(), t['head'].unitsPerEm
 
-def run(fontname, text, x, baseline, size, track=0.0, anchor="start"):
+def run(fontname, text, x, baseline, size, track=0.0, anchor="start", xs=1.0):
     """Return (svg path d, width) for text set as outlines."""
     t, gs, cmap, upm = font(fontname)
     s = size / upm
@@ -26,7 +26,7 @@ def run(fontname, text, x, baseline, size, track=0.0, anchor="start"):
         else:
             g = cmap[ord(ch)]
             adv.append((g, t['hmtx'][g][0]))
-    width = sum(a for _, a in adv) * s + track * size * (len(text) - 1)
+    width = sum(a for _, a in adv) * s * xs + track * size * (len(text) - 1)
     if anchor == "middle":
         x -= width / 2
     d = []
@@ -34,9 +34,9 @@ def run(fontname, text, x, baseline, size, track=0.0, anchor="start"):
     for g, a in adv:
         if g != "space":
             pen = SVGPathPen(gs)
-            gs[g].draw(TransformPen(pen, (s, 0, 0, -s, cx, baseline)))
+            gs[g].draw(TransformPen(pen, (s * xs, 0, 0, -s, cx, baseline)))
             d.append(pen.getCommands())
-        cx += a * s + track * size
+        cx += a * s * xs + track * size
     return " ".join(d), width
 
 def star(cx, cy, r_long, r_short, r_in, rot=0):
@@ -63,7 +63,7 @@ def spark(cx, cy, r, w=0.18):
 W, H = 1600, 900
 CX, CY = W / 2, H / 2
 SIZE = 180
-BASE_Y = CY + 70
+BASE_Y = CY + 55
 t, gs, cmap, upm = font(WORDFONT)
 s = SIZE / upm
 cap = t["OS/2"].sCapHeight * s
@@ -117,15 +117,9 @@ orbit2 = f'<circle cx="{CX}" cy="{oy:.1f}" r="{cap*1.55:.1f}" fill="none" stroke
 
 # small lines
 top_d, _ = run("cormorant.ttf", "NATIONAL  ACADEMY  OF  THE  AWAKENED", CX, BASE_Y - cap - 0.62*SIZE, 24, track=0.42, anchor="middle")
-tag_d, tag_w = run("cormorant.ttf", "Where the first star of the year chooses you", CX, BASE_Y + 0.62*SIZE, 30, track=0.04, anchor="middle")
-foot_d, _ = run("italiana.ttf", "A S T E R I O N", CX, H - 92, 26, track=0.18, anchor="middle")
-foot2_d, _ = run("cormorant.ttf", "Awakened Academy", CX, H - 60, 17, track=0.12, anchor="middle")
+AC_SIZE = SIZE * 0.52
+acad_d, acad_w = run(WORDFONT, "ACADEMY", CX, BASE_Y + 0.28*SIZE + AC_SIZE * cap / SIZE, AC_SIZE, track=TRACKF, anchor="middle", xs=XS)
 
-rule_y = BASE_Y + 0.30*SIZE
-rule = (f'M{CX - tag_w*0.62:.1f},{rule_y:.1f} L{CX - 22:.1f},{rule_y:.1f} '
-        f'M{CX + 22:.1f},{rule_y:.1f} L{CX + tag_w*0.62:.1f},{rule_y:.1f}')
-rule_star = star(CX, rule_y, 13, 6, 1.6)
-rule_ends = spark(CX - tag_w*0.62 - 10, rule_y, 5) + spark(CX + tag_w*0.62 + 10, rule_y, 5)
 
 # corner marks
 corners = []
@@ -145,21 +139,17 @@ def svg(ink, accent, bg, hairc, orbitc):
 <g stroke="{orbitc}">{orbit}{orbit2}</g>
 <g fill="none" stroke="{hairc}" stroke-width="1">
   <path d="{' '.join(hair)}"/>
-  <path d="{rule}"/>
   <path d="{' '.join(corners)}"/>
 </g>
 <g fill="{ink}">
   <path fill-rule="evenodd" d="{' '.join(glyph_d)}"/>
   <path d="{top_d}"/>
-  <path d="{tag_d}"/>
-  <path d="{foot_d}"/>
-  <path d="{foot2_d}"/>
+  <path d="{acad_d}"/>
 </g>
 <g stroke="{ink}">{''.join(ornaments_ink)}</g>
 <g fill="{accent}">
   <path d="{star_d}"/>
-  <path d="{rule_star}"/>
-  <path d="{''.join(sparks)}{rule_ends}{corner_sparks}"/>
+  <path d="{''.join(sparks)}{corner_sparks}"/>
 </g>
 </svg>'''
 
