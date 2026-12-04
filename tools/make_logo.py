@@ -62,7 +62,7 @@ def spark(cx, cy, r, w=0.18):
 # ---------------- layout ----------------
 W, H = 1600, 900
 CX, CY = W / 2, H / 2
-SIZE = 140
+SIZE = 180
 BASE_Y = CY + 70
 t, gs, cmap, upm = font(WORDFONT)
 s = SIZE / upm
@@ -74,7 +74,7 @@ advs = [t['hmtx'][cmap[ord(c)]][0] * s * XS for c in word]
 # the O is replaced by a custom ring; give it a fixed advance
 o_idx = word.index("O")
 ring_r = cap * 0.52
-advs[o_idx] = ring_r * 2 * XS + 0.06 * SIZE
+advs[o_idx] = ring_r * 2 + 0.06 * SIZE
 total = sum(advs) + TRACK * (len(word) - 1)
 x = CX - total / 2
 
@@ -92,9 +92,14 @@ for i, ch in enumerate(word):
 ox = pos["O" + str(o_idx)] + advs[o_idx] / 2
 oy = BASE_Y - cap / 2
 ornaments_ink = []
-ornaments_ink.append(f'<ellipse cx="{ox:.1f}" cy="{oy:.1f}" rx="{ring_r*XS:.1f}" ry="{ring_r:.1f}" fill="none" stroke-width="{0.016*SIZE:.1f}"/>')
-ornaments_ink.append(f'<ellipse cx="{ox:.1f}" cy="{oy:.1f}" rx="{ring_r*XS - 0.016*SIZE*4:.1f}" ry="{ring_r - 0.016*SIZE*4:.1f}" fill="none" stroke-width="1.1"/>')
-star_d = star(ox, oy, ring_r * 0.62, ring_r * 0.30, ring_r * 0.075)
+THICK = float(sys.argv[7]) if len(sys.argv) > 7 else 0.13
+THIN = 0.010
+ri_x, ri_y = ring_r - THICK * SIZE, ring_r - THIN * SIZE
+o_path = (f'M{ox - ring_r:.2f},{oy:.2f} a{ring_r:.2f},{ring_r:.2f} 0 1,0 {2*ring_r:.2f},0 a{ring_r:.2f},{ring_r:.2f} 0 1,0 {-2*ring_r:.2f},0Z '
+          f'M{ox - ri_x:.2f},{oy:.2f} a{ri_x:.2f},{ri_y:.2f} 0 1,1 {2*ri_x:.2f},0 a{ri_x:.2f},{ri_y:.2f} 0 1,1 {-2*ri_x:.2f},0Z')
+glyph_d.append(o_path)
+
+star_d = star(ox, oy, ri_y * 0.78, ri_x * 0.40, ri_x * 0.10)
 
 # hairline extensions: A's left foot runs out, N's right top runs out
 a_x = pos["A0"]
@@ -144,7 +149,7 @@ def svg(ink, accent, bg, hairc, orbitc):
   <path d="{' '.join(corners)}"/>
 </g>
 <g fill="{ink}">
-  <path d="{' '.join(glyph_d)}"/>
+  <path fill-rule="evenodd" d="{' '.join(glyph_d)}"/>
   <path d="{top_d}"/>
   <path d="{tag_d}"/>
   <path d="{foot_d}"/>
