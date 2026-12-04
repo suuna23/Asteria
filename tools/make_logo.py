@@ -6,6 +6,9 @@ from fontTools.pens.transformPen import TransformPen
 
 BASE = sys.argv[1]
 OUT = sys.argv[2]
+WORDFONT = sys.argv[3] if len(sys.argv) > 3 else "cormorant-light.ttf"
+TRACKF = float(sys.argv[4]) if len(sys.argv) > 4 else 0.32
+SUFFIX = sys.argv[5] if len(sys.argv) > 5 else ""
 
 def font(fn):
     t = TTFont(f"{BASE}/fonts/{fn}")
@@ -58,12 +61,12 @@ def spark(cx, cy, r, w=0.18):
 # ---------------- layout ----------------
 W, H = 1600, 900
 CX, CY = W / 2, H / 2
-SIZE = 190
+SIZE = 168
 BASE_Y = CY + 70
-t, gs, cmap, upm = font("bodoni.ttf")
+t, gs, cmap, upm = font(WORDFONT)
 s = SIZE / upm
-cap = 1500 * s
-TRACK = 0.10 * SIZE
+cap = t["OS/2"].sCapHeight * s
+TRACK = TRACKF * SIZE
 
 word = "ASTERION"
 advs = [t['hmtx'][cmap[ord(c)]][0] * s for c in word]
@@ -88,8 +91,8 @@ for i, ch in enumerate(word):
 ox = pos["O" + str(o_idx)] + advs[o_idx] / 2
 oy = BASE_Y - cap / 2
 ornaments_ink = []
-ornaments_ink.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{ring_r:.1f}" fill="none" stroke-width="{0.075*SIZE:.1f}"/>')
-ornaments_ink.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{ring_r - 0.075*SIZE*1.6:.1f}" fill="none" stroke-width="1.1"/>')
+ornaments_ink.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{ring_r:.1f}" fill="none" stroke-width="{0.016*SIZE:.1f}"/>')
+ornaments_ink.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="{ring_r - 0.016*SIZE*4:.1f}" fill="none" stroke-width="1.1"/>')
 star_d = star(ox, oy, ring_r * 0.62, ring_r * 0.30, ring_r * 0.075)
 
 # hairline extensions: A's left foot runs out, N's right top runs out
@@ -154,6 +157,6 @@ def svg(ink, accent, bg, hairc, orbitc):
 </g>
 </svg>'''
 
-open(f"{OUT}/asterion-wordmark-light.svg", "w").write(svg("#121212", "#121212", "#f4f3ef", "#121212", "#bdbab2"))
-open(f"{OUT}/asterion-wordmark-dark.svg", "w").write(svg("#ece6d6", "#f1d48a", None, "#ece6d6", "#3a4766"))
+open(f"{OUT}/asterion-wordmark-light{SUFFIX}.svg", "w").write(svg("#121212", "#121212", None, "#121212", "#bdbab2"))
+open(f"{OUT}/asterion-wordmark-dark{SUFFIX}.svg", "w").write(svg("#ece6d6", "#f1d48a", None, "#ece6d6", "#3a4766"))
 print("ok", round(total), round(cap))
