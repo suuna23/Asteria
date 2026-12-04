@@ -37,13 +37,16 @@
       ${pts.map(([x, y], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === 0 ? 1.8 : 1.1}" fill="${i === 0 ? "#fff" : color(c, 85)}" style="filter:drop-shadow(0 0 1.5px ${color(c, 70)})"/>`).join("")}
     </svg>`;
   }
-  // Portrait slot: assets/portraits/<id>.webp replaces the sigil when present.
-  function portrait(c, host) {
+  // Image slots replace the sigil when present: cards use assets/portraits/<id>.webp,
+  // the profile uses the wide assets/banners/<id>.webp and falls back to the portrait.
+  function portrait(c, host, dirs = ["portraits"]) {
     const img = new Image();
     img.alt = "";
     img.decoding = "async";
+    let k = 0;
     img.onload = () => host.insertBefore(img, host.querySelector(".card__label, .profile__glyph"));
-    img.src = `assets/portraits/${c.id}.webp`;
+    img.onerror = () => { if (++k < dirs.length) img.src = `assets/${dirs[k]}/${c.id}.webp`; };
+    img.src = `assets/${dirs[0]}/${c.id}.webp`;
   }
 
   /* ---------- Rosters ---------- */
@@ -92,7 +95,7 @@
           <p class="profile__quote">“${c.quote}”</p>
           <dl class="profile__facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
         </div>`;
-      portrait(c, $(".profile__art", prof));
+      portrait(c, $(".profile__art", prof), ["banners", "portraits"]);
       if (user && !reduce) { prof.classList.remove("is-swap"); void prof.offsetWidth; prof.classList.add("is-swap"); }
     }
     show(0, false);
