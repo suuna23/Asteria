@@ -39,6 +39,63 @@ def run(fontname, text, x, baseline, size, track=0.0, anchor="start", xs=1.0):
         cx += a * s * xs + track * size
     return " ".join(d), width
 
+def optical_run(fontname, text, cx, baseline, size, track, xs=1.0, clip=0.30):
+    """Set text with optically even spacing: every adjacent pair gets the same
+    average white space (row gaps clipped at clip*cap), measured on the rendered glyphs."""
+    from PIL import Image, ImageDraw, ImageFont
+    import numpy as np
+    t, gs, cmap, upm = font(fontname)
+    capu = t["OS/2"].sCapHeight
+    F = 600
+    pil = ImageFont.truetype(f"{BASE}/fonts/{fontname}", F)
+    k = upm / F                      # pixels -> font units
+    rows = int(capu / k)
+    prof = []
+    for ch in text:
+        im = Image.new("L", (F * 2, F * 2), 0)
+        ImageDraw.Draw(im).text((F // 2, int(F * 1.5)), ch, font=pil, fill=255, anchor="ls")
+        a = np.array(im)[int(F * 1.5) - rows:int(F * 1.5)] > 100
+        L = np.full(rows, np.nan); R = np.full(rows, np.nan)
+        for y in range(rows):
+            xs_ = np.nonzero(a[y])[0]
+            if len(xs_):
+                L[y] = (xs_[0] - F // 2) * k
+                R[y] = (xs_[-1] + 1 - F // 2) * k
+        prof.append((L, R))
+    D = clip * capu
+
+    def mean_gap(i, dx):
+        """mean clipped gap between glyph i and i+1 when origin of i+1 sits dx after origin of i (font units, unstretched)."""
+        Rl = prof[i][1]; Lr = prof[i + 1][0]
+        g = (dx + Lr) - Rl
+        g = np.where(np.isnan(g), D, np.clip(g, None, D))
+        return float(np.mean(g))
+
+    advs = [t['hmtx'][cmap[ord(c)]][0] for c in text]
+    cur = [mean_gap(i, advs[i] + track * upm / xs) for i in range(len(text) - 1)]
+    target = sum(cur) / len(cur)
+    steps = []
+    for i in range(len(text) - 1):
+        lo, hi = 0.0, advs[i] * 3
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            if mean_gap(i, mid) < target: lo = mid
+            else: hi = mid
+        steps.append(lo)
+    sc = size / upm
+    # ink extent for centring
+    left_ink = np.nanmin(prof[0][0]); right_ink = np.nanmax(prof[-1][1])
+    origins = [0.0]
+    for st in steps: origins.append(origins[-1] + st)
+    width = (origins[-1] + right_ink - left_ink) * sc * xs
+    x0 = cx - width / 2 - left_ink * sc * xs
+    d = []
+    for ch, o in zip(text, origins):
+        pen = SVGPathPen(gs)
+        gs[cmap[ord(ch)]].draw(TransformPen(pen, (sc * xs, 0, 0, -sc, x0 + o * sc * xs, baseline)))
+        d.append(pen.getCommands())
+    return " ".join(d), width
+
 def star(cx, cy, r_long, r_short, r_in, rot=0):
     """Eight-point star: four long rays, four short rays."""
     pts = []
@@ -118,7 +175,7 @@ orbit2 = f'<circle cx="{CX}" cy="{oy:.1f}" r="{cap*1.55:.1f}" fill="none" stroke
 # small lines
 top_d, _ = run("cormorant.ttf", "NATIONAL  ACADEMY  OF  THE  AWAKENED", CX, BASE_Y - cap - 0.62*SIZE, 24, track=0.42, anchor="middle")
 AC_SIZE = SIZE * 0.52
-acad_d, acad_w = run(WORDFONT, "ACADEMY", CX, BASE_Y + 0.28*SIZE + AC_SIZE * cap / SIZE, AC_SIZE, track=TRACKF, anchor="middle", xs=XS)
+acad_d, acad_w = optical_run(WORDFONT, "ACADEMY", CX, BASE_Y + 0.28*SIZE + AC_SIZE * cap / SIZE, AC_SIZE, TRACKF, xs=XS)
 
 
 # corner marks
