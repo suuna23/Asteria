@@ -330,7 +330,7 @@
   function start() {
     timers.splice(0).forEach(clearTimeout);
     log.innerHTML = ""; picks.hidden = true; result.hidden = true; picks.innerHTML = ""; result.innerHTML = "";
-    line("회수인: “다음. 간택은 받을지 말지 본인이 고르시면 됩니다. 전부 거절하셔도 규정 위반은 아닙니다.”");
+    line("학사처: “다음. 간택은 받을지 말지 본인이 고르시면 됩니다. 전부 거절하셔도 규정 위반은 아닙니다.”");
     later(() => line("당신이 마법진 위에 올라선다. 발밑의 문양이 하나씩 켜지자 강당이 조용해진다."), 900);
     later(() => line("[다수의 성좌가 당신에게 관심을 갖습니다]", true), 1900);
     later(() => line("[성좌 '웃는 가면의 광대'가 박수를 칩니다]", true), 2700);

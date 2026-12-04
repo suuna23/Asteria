@@ -97,10 +97,7 @@ window.ASTERION = {
       traits: ["능청", "생활력 만렙", "큰형"], note: "안대 사연은 물을 때마다 다르다." },
     { id: "siwol", en: "BAN SIWOL", name: "반시월", role: "3학년", tag: "광대 계약", hue: 0, sat: 0,
       quote: "주사위가 그러래~ 어쩔 수 없지?",
-      traits: ["장난꾸러기", "도박사", "눈치"], note: "주사위를 굴려 모든 걸 결정한다." },
-    { id: "suin", en: "HOESUIN", name: "회수인", role: "학사처 직원", tag: "NPC", hue: 220, sat: 5,
-      quote: "질문하지 않으셨으니까요.",
-      traits: ["친절", "정확", "무감정"], note: "거짓말하지 않는다. 묻지 않은 건 말하지 않는다." }
+      traits: ["장난꾸러기", "도박사", "눈치"], note: "주사위를 굴려 모든 걸 결정한다." }
   ],
 
   schedule: {
